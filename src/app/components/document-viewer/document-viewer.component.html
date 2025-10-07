@@ -1,0 +1,60 @@
+<div class="document-viewer-container">
+  <mat-toolbar color="primary" class="toolbar">
+    <span>{{ document()?.name || 'Loading...' }}</span>
+    <span class="spacer"></span>
+
+    <div class="zoom-controls">
+      <button mat-icon-button (click)="zoomOut()" [disabled]="zoomLevel() <= 0.5">
+        <mat-icon>remove</mat-icon>
+      </button>
+      <span class="zoom-level">{{ (zoomLevel() * 100).toFixed(0) }}%</span>
+      <button mat-icon-button (click)="zoomIn()" [disabled]="zoomLevel() >= 3">
+        <mat-icon>add</mat-icon>
+      </button>
+    </div>
+  </mat-toolbar>
+
+  <div class="controls-panel">
+    <mat-form-field class="annotation-input">
+      <mat-label>Текст аннотации</mat-label>
+      <input matInput [(ngModel)]="newAnnotationText" placeholder="Введите текст...">
+    </mat-form-field>
+    <button mat-raised-button color="accent"
+            (click)="startAddingAnnotation()"
+            [disabled]="!newAnnotationText()?.trim()">
+      Добавить аннотацию
+    </button>
+    <button mat-raised-button color="primary" (click)="saveDocument()">
+      Сохранить
+    </button>
+  </div>
+
+  @if (document()) {
+    <div class="document-content">
+      @for (page of document()!.pages; track page.number) {
+        <div class="page-wrapper">
+          <div class="page"
+               [style.transform]="'scale(' + zoomLevel() + ')'"
+               (click)="onPageClick($event, page.number)">
+            <img [src]="'assets/' + page.imageUrl"
+                 [alt]="'Page ' + page.number"
+                 class="page-image">
+
+            @for (annotation of getAnnotationsForPage(page.number); track annotation.id) {
+              <app-annotation
+                [annotation]="annotation"
+                [zoomLevel]="zoomLevel()"
+                (positionChange)="onAnnotationMove(annotation, $event)"
+                (delete)="deleteAnnotation(annotation.id)">
+              </app-annotation>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="loading">
+      <p>Loading document...</p>
+    </div>
+  }
+</div>

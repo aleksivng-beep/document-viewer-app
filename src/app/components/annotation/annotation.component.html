@@ -1,0 +1,12 @@
+<div class="annotation"
+     [style.left.px]="annotation().x"
+     [style.top.px]="annotation().y"
+     [class.dragging]="isDragging()"
+     (mousedown)="onMouseDown($event)">
+  <div class="annotation-content">
+    <span class="annotation-text">{{ annotation().text }}</span>
+    <button matIconButton class="delete-btn" (click)="onDelete($event)">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+</div>
